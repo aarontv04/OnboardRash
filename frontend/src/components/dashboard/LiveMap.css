@@ -1,0 +1,287 @@
+/* LiveMap.css */
+
+/* ─── MAP WRAPPER ─── */
+.map-wrapper {
+    position: relative;
+    border-radius: var(--radius-2xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.map-container {
+    width: 100%;
+    height: 100%;
+    background: #f5f5f5;
+    /* Light fallback */
+    z-index: 1;
+    /* Isolate map repaints — zoom/pan won't trigger layout outside this box */
+    contain: layout style paint;
+}
+
+/* ─── CUSTOM MARKERS ─── */
+.custom-bus-marker {
+    /* rAF loop handles all movement — no CSS transition needed here */
+    will-change: transform;
+}
+
+/* The "Puck" Marker Container — entire element rotates via JS */
+.bus-puck {
+    width: 48px;
+    height: 48px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Smooth heading rotation between updates */
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Heading Cone (points forward, rotates with parent puck) */
+.bus-heading-cone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle at center, rgba(52, 211, 153, 0.18) 0%, transparent 70%);
+    clip-path: polygon(50% 50%, 20% 0%, 80% 0%);
+    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Glass Body — rounded square to frame the bus SVG */
+.bus-glass-body {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 10px;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.18),
+        0 0 0 1.5px rgba(255, 255, 255, 0.9) inset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+}
+
+/* Status dot is now replaced by colored SVG stroke — no separate element needed */
+
+/* Radar Pulse (for active buses) */
+.bus-radar-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(52, 211, 153, 0.3);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    animation: radarPulse 2s infinite ease-out;
+}
+
+@keyframes radarPulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(2.5);
+        opacity: 0;
+    }
+}
+
+/* ─── POPUPS ─── */
+.glass-popup .leaflet-popup-content-wrapper {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.glass-popup .leaflet-popup-tip {
+    background: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: none !important;
+}
+
+.glass-popup-content {
+    padding: var(--space-3);
+    min-width: 200px;
+}
+
+.glass-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.glass-popup-title {
+    font-size: var(--text-subheadline);
+    font-weight: var(--weight-headline);
+    color: var(--text-primary);
+}
+
+.glass-popup-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 99px;
+    text-transform: uppercase;
+}
+
+.glass-popup-badge.live {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--color-safe-dark);
+}
+
+.glass-popup-badge.idle {
+    background: rgba(251, 191, 36, 0.15);
+    color: var(--color-warning-dark);
+}
+
+.glass-popup-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: 4px;
+    font-size: var(--text-footnote);
+    color: var(--text-secondary);
+}
+
+/* ─── FLOATING CONTROLS ─── */
+.map-controls-island {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    z-index: 1000;
+}
+
+.control-pill {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.control-pill:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.control-pill:active {
+    transform: scale(0.96);
+}
+
+.bus-count-badge {
+    position: absolute;
+    bottom: var(--space-4);
+    left: var(--space-4);
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 99px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-footnote);
+    font-weight: 600;
+    color: var(--text-secondary);
+    z-index: 1000;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--color-safe);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+    animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4);
+    }
+
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    }
+}
+
+/* ─── VEHICLE TRAIL POLYLINES (Google Maps style) ─── */
+
+/* Raw GPS trail (fallback — visible until road-snapped trail appears) */
+.bus-trail-raw {
+    transition: opacity 1s ease;
+}
+
+/* Road-snapped border (dark outline behind the fill, creates depth) */
+.bus-trail-border {
+    filter: drop-shadow(0 0 3px rgba(30, 64, 175, 0.5));
+}
+
+/* Road-snapped fill (bright blue road overlay — Google Maps style) */
+.bus-trail-snapped {
+    filter: drop-shadow(0 0 8px rgba(74, 144, 255, 0.5))
+            drop-shadow(0 0 2px rgba(59, 130, 246, 0.6));
+}
+
+/* ── Event pip markers ─────────────────────────────────── */
+.event-pip {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    animation: eventPop .3s ease-out;
+}
+.event-pip-high { background: rgba(239, 68, 68, 0.92); }
+.event-pip-med  { background: rgba(245, 158, 11, 0.92); }
+
+@keyframes eventPop {
+    0%   { transform: scale(0); opacity: 0; }
+    60%  { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Active state for control island toggle buttons */
+.control-pill-active {
+    background: rgba(74, 144, 255, 0.25) !important;
+    border-color: rgba(74, 144, 255, 0.5) !important;
+}
